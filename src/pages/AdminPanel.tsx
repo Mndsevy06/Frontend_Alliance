@@ -6,7 +6,7 @@ import {
   TrendingUp, Users, Building2, Target, CalendarDays,
   ShieldAlert, Briefcase, FileText, Heart, Activity, Shield,
   Search, PanelLeftClose, PanelLeftOpen, LogOut, Globe, CircleDot, Map as MapIcon, ChevronRight, BookOpen,
-  Moon, Sun, User, Bell
+  Moon, Sun, User, Bell, Menu
 } from 'lucide-react';
 
 interface PageProps {
@@ -153,31 +153,6 @@ export default function AdminPanel({ theme, onToggleTheme }: PageProps) {
           </button>
         </div>
 
-        {/* Role switcher */}
-        <div className="py-2 border-b border-border-default flex-shrink-0 px-3">
-          {!sidebarCollapsed && (
-            <select
-              value={currentViewRole}
-              onChange={(e) => {
-                const role = e.target.value;
-                if (role === 'DIRECTION') setActiveTab('dashboard');
-                else if (role === 'PRO') setActiveTab('pro_dashboard');
-                else setActiveTab('pat_new');
-              }}
-              className="w-full bg-bg-secondary text-text-primary text-xs rounded-lg px-2 py-1.5 border border-border-default outline-none"
-            >
-              <option value="DIRECTION">Direction (Admin)</option>
-              <option value="PRO">Professionnel de Santé</option>
-              <option value="PATIENT">Patient</option>
-            </select>
-          )}
-          {sidebarCollapsed && (
-            <div className="flex justify-center text-xs font-bold text-rdc-blue cursor-pointer" onClick={() => setSidebarCollapsed(false)}>
-              {currentViewRole === 'DIRECTION' ? 'ADM' : currentViewRole === 'PRO' ? 'PRO' : 'PAT'}
-            </div>
-          )}
-        </div>
-
         {/* Nav items */}
         <nav className="flex-1 flex flex-col justify-between py-3 px-3 overflow-y-auto">
           {navItems.map(tab => {
@@ -261,15 +236,34 @@ export default function AdminPanel({ theme, onToggleTheme }: PageProps) {
       <section className={cn('h-screen flex flex-col transition-all duration-300', sidebarCollapsed ? 'lg:pl-[64px]' : 'lg:pl-[240px]')}>
 
         {/* Topbar */}
-        <div className="relative z-40 flex-shrink-0 flex h-10 sm:h-12 items-center justify-between bg-bg-primary/95 backdrop-blur-sm border-b border-border-default px-3 sm:px-4 lg:px-8">
+        <div className="relative z-40 flex-shrink-0 flex h-12 sm:h-14 items-center justify-between bg-bg-primary/95 backdrop-blur-sm border-b border-border-default px-3 sm:px-4 lg:px-8">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button type="button" onClick={() => setSidebarOpen(true)}
-              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border-default text-text-tertiary hover:text-text-primary lg:hidden flex-shrink-0">
-              <PanelLeftOpen size={16} />
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-bg-secondary text-text-secondary hover:text-text-primary hover:border-rdc-blue transition-colors lg:hidden flex-shrink-0 shadow-sm">
+              <Menu size={18} />
             </button>
-            <h1 className="text-base sm:text-lg font-semibold text-text-primary truncate">{activeTabMeta?.label ?? 'Dashboard'}</h1>
+            <h1 className="text-sm sm:text-lg font-semibold text-text-primary truncate">{activeTabMeta?.label ?? 'Dashboard'}</h1>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+            
+            {/* Role Switcher in Topbar */}
+            <select
+              value={currentViewRole}
+              onChange={(e) => {
+                const role = e.target.value;
+                if (role === 'DIRECTION') setActiveTab('dashboard');
+                else if (role === 'PRO') setActiveTab('pro_dashboard');
+                else setActiveTab('pat_new');
+              }}
+              className="bg-bg-secondary text-text-primary text-xs sm:text-sm font-medium rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 border border-border-default outline-none cursor-pointer hover:border-rdc-blue transition-colors shadow-sm max-w-[120px] sm:max-w-none"
+            >
+              <option value="DIRECTION">Admin</option>
+              <option value="PRO">Pro</option>
+              <option value="PATIENT">Patient</option>
+            </select>
+
+            <div className="w-px h-5 bg-border-default hidden sm:block"></div>
+
             <div className="relative">
               <button 
                 onClick={() => setShowNotificationsMenu(!showNotificationsMenu)}
