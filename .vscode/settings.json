@@ -1,0 +1,26 @@
+{
+  // ── TypeScript / React ───────────────────────────────────────
+  "typescript.preferences.quoteStyle": "single",
+  "javascript.preferences.quoteStyle": "single",
+  "editor.formatOnSave": true,
+
+  // ── Formatage TS/TSX ─────────────────────────────────────────
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+
+  // ── Recherche : ignorer les dossiers lourds ──────────────────
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.next": true
+  },
+
+  // ── Vite / imports alias ─────────────────────────────────────
+  "typescript.tsserver.experimental.enableProjectDiagnostics": false
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2" aria-label="Drapeau de la Republique Democratique du Congo" role="img">
+  <rect width="3" height="2" fill="#007FFF"/>
+  <line x1="-0.25" y1="2.25" x2="3.25" y2="-0.25" stroke="#F7D618" stroke-width="0.38"/>
+  <line x1="-0.25" y1="2.25" x2="3.25" y2="-0.25" stroke="#CE1021" stroke-width="0.24"/>
+  <polygon fill="#F7D618" points="0.45,0.18 0.50,0.33 0.66,0.33 0.53,0.42 0.58,0.57 0.45,0.48 0.32,0.57 0.37,0.42 0.24,0.33 0.40,0.33"/>
+</svg>

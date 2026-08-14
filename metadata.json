@@ -1,0 +1,12 @@
+{
+  "name": "Young_DRC Cockpit",
+  "description": "Système Intégré de Gestion de la Jeunesse - République Démocratique du Congo. Interface Cockpit pour la gouvernance et l'engagement citoyen.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Dashboarding",
+    "Real-time monitoring",
+    "Citizen engagement"
+  ]
+}
