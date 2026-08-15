@@ -95,6 +95,7 @@ export default function AdminPanel({ theme, onToggleTheme }: PageProps) {
   const [sidebarOpen, setSidebarOpen]           = useState(false);
   const [showUserMenu, setShowUserMenu]         = useState(false);
   const [showNotificationsMenu, setShowNotificationsMenu] = useState(false);
+  const [incomingMission, setIncomingMission] = useState<any | null>(null);
 
   let currentViewRole: 'DIRECTION' | 'PRO' | 'PATIENT' = 'DIRECTION';
   if (activeTab.startsWith('pro_')) currentViewRole = 'PRO';
@@ -246,6 +247,22 @@ export default function AdminPanel({ theme, onToggleTheme }: PageProps) {
           </div>
           <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
             
+            {currentViewRole === 'PRO' && (
+              <button 
+                onClick={() => setIncomingMission({
+                  id: 'M-' + Math.floor(Math.random()*10000),
+                  type: 'Urgence Traumatique',
+                  patient: 'Lucas V.',
+                  address: 'Polyclinique Limete',
+                  distance: '1.2 km',
+                  estimatedTime: '5 min'
+                })}
+                className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 text-xs font-bold transition-colors border border-emerald-500/20"
+              >
+                <Target size={14} /> Simuler Mission
+              </button>
+            )}
+
             {/* Role Switcher in Topbar */}
             <select
               value={currentViewRole}
@@ -323,8 +340,76 @@ export default function AdminPanel({ theme, onToggleTheme }: PageProps) {
             <TabContent activeTab={activeTab} />
           </motion.div>
         </div>
-
       </section>
+
+      {/* Incoming Mission Modal */}
+      <AnimatePresence>
+        {incomingMission && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/80 backdrop-blur-md" />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }} 
+              animate={{ opacity: 1, scale: 1, y: 0 }} 
+              exit={{ opacity: 0, scale: 0.9, y: 20 }} 
+              className="relative bg-bg-primary border border-border-default rounded-[2rem] p-8 shadow-2xl w-full max-w-sm flex flex-col items-center text-center overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-b from-rose-500/10 to-transparent pointer-events-none" />
+              
+              {/* Radar pulse animation */}
+              <div className="relative w-20 h-20 mb-6">
+                <motion.div 
+                  animate={{ scale: [1, 1.5, 2], opacity: [0.5, 0.2, 0] }} 
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }} 
+                  className="absolute inset-0 bg-rose-500 rounded-full"
+                />
+                <div className="absolute inset-0 bg-rose-500 rounded-full flex items-center justify-center shadow-lg shadow-rose-500/30">
+                  <Bell size={32} className="text-white animate-pulse" />
+                </div>
+              </div>
+
+              <h2 className="text-2xl font-black uppercase tracking-tight text-text-primary mb-1">Nouvelle Mission</h2>
+              <p className="text-xs font-bold text-rose-500 uppercase tracking-widest mb-6">Priorité Haute</p>
+
+              <div className="w-full bg-bg-secondary border border-border-default rounded-2xl p-4 space-y-4 mb-8 text-left">
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-text-tertiary mb-1">Type d'intervention</div>
+                  <div className="text-sm font-bold text-text-primary">{incomingMission.type}</div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <div className="text-[10px] font-black uppercase tracking-widest text-text-tertiary mb-1">Patient</div>
+                    <div className="text-sm font-bold text-text-primary">{incomingMission.patient}</div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-[10px] font-black uppercase tracking-widest text-text-tertiary mb-1">Distance</div>
+                    <div className="text-sm font-bold text-text-primary text-emerald-500">{incomingMission.distance} ({incomingMission.estimatedTime})</div>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-text-tertiary mb-1">Lieu</div>
+                  <div className="text-sm font-bold text-text-primary flex items-center gap-1.5"><MapIcon size={14} className="text-rdc-blue" /> {incomingMission.address}</div>
+                </div>
+              </div>
+
+              <div className="flex w-full gap-3">
+                <button 
+                  onClick={() => setIncomingMission(null)} 
+                  className="flex-1 py-4 rounded-xl border border-border-default bg-bg-secondary text-text-secondary hover:text-text-primary hover:bg-bg-primary text-xs font-black uppercase tracking-widest transition-all"
+                >
+                  Refuser
+                </button>
+                <button 
+                  onClick={() => setIncomingMission(null)} 
+                  className="flex-1 py-4 rounded-xl bg-rdc-blue text-white hover:bg-rdc-blue/90 text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-rdc-blue/30"
+                >
+                  Accepter
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

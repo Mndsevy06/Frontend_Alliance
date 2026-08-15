@@ -4,7 +4,7 @@ import { cn } from '../../../lib/utils';
 import { Button } from '../../../components/ui/Layout';
 import { 
   Stethoscope, Syringe, Baby, HeartPulse, Brain, Bone, Eye, Activity,
-  AlertTriangle, MapPin, Building2, Send, CheckCircle2, ArrowRight
+  AlertTriangle, MapPin, Building2, Send, CheckCircle2, ArrowRight, Loader2
 } from 'lucide-react';
 
 const SPECIALTIES = [

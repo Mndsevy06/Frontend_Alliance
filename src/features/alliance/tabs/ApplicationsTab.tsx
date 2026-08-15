@@ -4,12 +4,13 @@ import { cn } from '../../../lib/utils';
 import { GlassCard, Button } from '../../../components/ui/Layout';
 import {
   Search, Eye, X, FileText, UserCheck, CheckCircle2, AlertCircle, Clock,
-  List as ListIcon, LayoutGrid, Plus, Filter, Check, ChevronLeft, ChevronRight, Table, AlignJustify
+  List as ListIcon, LayoutGrid, Plus, Filter, Check, ChevronLeft, ChevronRight, Table, AlignJustify, Briefcase
 } from 'lucide-react';
+import OnboardingPage from '../../../pages/OnboardingPage';
 
 // --- MOCK DATA ---
 
-type ApplicationStatus = 'PENDING' | 'MISSING_DOCS' | 'REJECTED' | 'APPROVED';
+type ApplicationStatus = 'PENDING' | 'MISSING_DOCS' | 'REJECTED' | 'APPROVED' | 'SUSPENDED' | 'DEACTIVATED';
 
 interface Application {
   id: string;
@@ -21,10 +22,18 @@ interface Application {
   phone: string;
   experience: number;
   documents: { name: string; status: 'VERIFIED' | 'PENDING' | 'MISSING' }[];
+  photo?: string;
+  gender?: string;
+  birthDate?: string;
+  nationality?: string;
+  address?: string;
+  profession?: string;
+  orderNumber?: string;
+  languages?: string[];
 }
 
 const MOCK_APPLICATIONS: Application[] = [
-  { id: '1', name: 'Dr. Kabeya Ilunga', speciality: 'Chirurgie', date: '12 Oct 2026', status: 'PENDING', email: 'kabeya.ilunga@email.com', phone: '+243 81 000 0000', experience: 5, documents: [{ name: 'Carte d\'identité', status: 'VERIFIED' }, { name: 'Diplôme de Médecine', status: 'PENDING' }, { name: 'Attestation CNOM', status: 'PENDING' }, { name: 'Assurance RC', status: 'PENDING' }] },
+  { id: '1', name: 'Dr. Kabeya Ilunga', speciality: 'Chirurgie', date: '12 Oct 2026', status: 'PENDING', email: 'kabeya.ilunga@email.com', phone: '+243 81 000 0000', experience: 5, documents: [{ name: 'Carte d\'identité', status: 'VERIFIED' }, { name: 'Curriculum vitae', status: 'VERIFIED' }, { name: 'Diplôme de Médecine', status: 'PENDING' }, { name: 'Licence', status: 'PENDING' }, { name: 'Attestation CNOM', status: 'PENDING' }, { name: 'Assurance RC', status: 'PENDING' }, { name: 'Certificats', status: 'MISSING' }, { name: 'Casier Judiciaire', status: 'VERIFIED' }], photo: 'https://i.pravatar.cc/150?u=kabeya', gender: 'Homme', birthDate: '1985-04-12', nationality: 'Congolaise', address: '12, Av. des Cliniques, Gombe, Kinshasa', profession: 'Médecin Spécialiste', orderNumber: 'CNOM-1234-K', languages: ['Français', 'Lingala', 'Anglais'] },
   { id: '2', name: 'Dr. Aminata Kante', speciality: 'Pédiatrie', date: '14 Oct 2026', status: 'MISSING_DOCS', email: 'aminata.kante@email.com', phone: '+243 99 111 1111', experience: 3, documents: [{ name: 'Carte d\'identité', status: 'VERIFIED' }, { name: 'Diplôme de Médecine', status: 'VERIFIED' }, { name: 'Attestation CNOM', status: 'MISSING' }, { name: 'Assurance RC', status: 'VERIFIED' }] },
   { id: '3', name: 'Dr. Samuel Nshuti', speciality: 'Généraliste', date: '15 Oct 2026', status: 'PENDING', email: 'samuel.nshuti@email.com', phone: '+243 82 222 2222', experience: 8, documents: [{ name: 'Carte d\'identité', status: 'PENDING' }, { name: 'Diplôme de Médecine', status: 'PENDING' }, { name: 'Attestation CNOM', status: 'PENDING' }, { name: 'Assurance RC', status: 'PENDING' }] },
   { id: '4', name: 'Dr. Elise Mateta', speciality: 'Gynécologie', date: '16 Oct 2026', status: 'REJECTED', email: 'elise.mateta@email.com', phone: '+243 89 333 3333', experience: 2, documents: [{ name: 'Carte d\'identité', status: 'VERIFIED' }, { name: 'Diplôme de Médecine', status: 'VERIFIED' }, { name: 'Attestation CNOM', status: 'MISSING' }, { name: 'Assurance RC', status: 'MISSING' }] },
@@ -61,6 +70,10 @@ const StatusBadge = ({ status }: { status: ApplicationStatus }) => {
       return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rdc-red/10 text-rdc-red border border-rdc-red/20"><X size={12} /> Rejetée</span>;
     case 'APPROVED':
       return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"><CheckCircle2 size={12} /> Approuvée</span>;
+    case 'SUSPENDED':
+      return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-orange-500/10 text-orange-500 border border-orange-500/20"><AlertCircle size={12} /> Suspendue</span>;
+    case 'DEACTIVATED':
+      return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-zinc-500/10 text-zinc-500 border border-zinc-500/20"><X size={12} /> Désactivée</span>;
     default:
       return null;
   }
@@ -129,6 +142,8 @@ function StatusFilter({
     { id: 'missing', label: 'Incomplets' },
     { id: 'approved', label: 'Approuvées' },
     { id: 'rejected', label: 'Rejetées' },
+    { id: 'suspended', label: 'Suspendues' },
+    { id: 'deactivated', label: 'Désactivées' },
   ];
 
   return (
@@ -246,9 +261,10 @@ export default function ApplicationsTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [viewMode, setViewMode] = useState<'list-modern' | 'list-excel' | 'list-compact' | 'grid'>('list-modern');
-  const [filter, setFilter] = useState<'all' | 'pending' | 'missing' | 'approved' | 'rejected'>('all');
+  const [filter, setFilter] = useState<'all' | 'pending' | 'missing' | 'approved' | 'rejected' | 'suspended' | 'deactivated'>('all');
   const [applications, setApplications] = useState<Application[]>(MOCK_APPLICATIONS);
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
   const [page, setPage] = useState(1);
 
   const filtered = applications.filter(app => {
@@ -260,6 +276,8 @@ export default function ApplicationsTab() {
     if (filter === 'missing') matchFilter = app.status === 'MISSING_DOCS';
     if (filter === 'approved') matchFilter = app.status === 'APPROVED';
     if (filter === 'rejected') matchFilter = app.status === 'REJECTED';
+    if (filter === 'suspended') matchFilter = app.status === 'SUSPENDED';
+    if (filter === 'deactivated') matchFilter = app.status === 'DEACTIVATED';
     
     return matchSearch && matchFilter;
   });
@@ -275,6 +293,39 @@ export default function ApplicationsTab() {
   const handleUpdateStatus = (id: string, status: ApplicationStatus) => {
     setApplications(prev => prev.map(app => app.id === id ? { ...app, status } : app));
     setSelectedApp(null);
+  };
+
+  const handleAddCandidate = (formData: any) => {
+    const newApp: Application = {
+      id: Date.now().toString(),
+      name: `${formData.prenom} ${formData.nom}`.trim() || 'Sans nom',
+      speciality: formData.specialite || 'Non spécifiée',
+      date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
+      status: formData.statut || 'PENDING',
+      email: formData.email || 'N/A',
+      phone: formData.telephone || 'N/A',
+      experience: parseInt(formData.experience) || 0,
+      documents: [
+        { name: "Carte d'identité", status: formData.doc_identite ? 'VERIFIED' : 'MISSING' },
+        { name: "Curriculum vitae", status: formData.doc_cv ? 'VERIFIED' : 'MISSING' },
+        { name: "Diplôme de Médecine", status: formData.doc_diplomes ? 'VERIFIED' : 'MISSING' },
+        { name: "Licence", status: formData.doc_licence ? 'VERIFIED' : 'MISSING' },
+        { name: "Attestation CNOM", status: formData.doc_attestation ? 'VERIFIED' : 'MISSING' },
+        { name: "Assurance RC", status: formData.doc_assurance ? 'VERIFIED' : 'MISSING' },
+        { name: "Certificats", status: formData.doc_certificats ? 'VERIFIED' : 'MISSING' },
+        { name: "Casier Judiciaire", status: formData.doc_casier ? 'VERIFIED' : 'MISSING' }
+      ],
+      photo: formData.photo,
+      gender: formData.sexe,
+      birthDate: formData.dateNaissance,
+      nationality: formData.nationalite,
+      address: formData.adresse,
+      profession: formData.profession,
+      orderNumber: formData.numOrdre,
+      languages: formData.langues ? formData.langues.split(', ').filter(Boolean) : []
+    };
+    setApplications(prev => [newApp, ...prev]);
+    setShowAddModal(false);
   };
 
   const handleFilterChange = (newFilter: string) => {
@@ -353,7 +404,7 @@ export default function ApplicationsTab() {
               </button>
             </div>
             
-            <Button variant="primary" onClick={() => {}} className="bg-rdc-blue text-white h-7 px-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 rounded-lg shadow-lg shadow-rdc-blue/20">
+            <Button variant="primary" onClick={() => setShowAddModal(true)} className="bg-rdc-blue text-white h-7 px-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 rounded-lg shadow-lg shadow-rdc-blue/20">
               <Plus size={13} />
               <span className="hidden sm:inline">Nouvelle Candidature</span>
               <span className="sm:hidden">Ajouter</span>
@@ -389,13 +440,13 @@ export default function ApplicationsTab() {
             <table className="w-full text-left border-collapse hidden sm:table">
               <thead>
                 <tr className={cn("bg-bg-secondary/50 border-b border-border-default", viewMode === 'list-excel' && "bg-bg-secondary/80")}>
-                  {['Candidat', 'Spécialité', 'Date', 'Statut', 'Actions'].map(h => (
+                  {['Candidat', 'Spécialité', 'Date', 'Statut', 'Détails'].map(h => (
                     <th key={h} className={cn(
                       "font-black uppercase tracking-widest text-text-tertiary",
                       viewMode === 'list-modern' && "px-4 sm:px-6 py-3 sm:py-4 text-[10px]",
                       viewMode === 'list-compact' && "px-2 sm:px-3 py-1 text-[8px]",
                       viewMode === 'list-excel' && "px-3 sm:px-4 py-2 text-[10px] border-r border-border-default/50 last:border-r-0 text-text-primary",
-                      h === 'Actions' && 'text-right'
+                      h === 'Détails' && 'text-right'
                     )}>{h}</th>
                   ))}
                 </tr>
@@ -405,7 +456,7 @@ export default function ApplicationsTab() {
             {/* Mobile table header */}
             <div className="flex justify-between items-center px-4 py-3 bg-bg-secondary/50 border-b border-border-default sm:hidden">
               <span className="text-[10px] font-black uppercase tracking-widest text-text-tertiary">Candidat</span>
-              <span className="text-[10px] font-black uppercase tracking-widest text-text-tertiary">Actions</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-text-tertiary">Détails</span>
             </div>
 
             {/* Scrollable body */}
@@ -617,12 +668,18 @@ export default function ApplicationsTab() {
                 {/* Modal Header */}
                 <div className="p-6 border-b border-border-default flex justify-between items-start bg-bg-secondary/30">
                   <div className="flex gap-4 items-center">
-                    <div className="w-14 h-14 rounded-2xl bg-bg-secondary border border-border-default flex items-center justify-center font-black text-2xl text-text-tertiary shadow-inner">
-                      {selectedApp.name.charAt(4)}
+                    <div className="w-14 h-14 rounded-2xl bg-bg-secondary border border-border-default flex items-center justify-center font-black text-2xl text-text-tertiary shadow-inner overflow-hidden">
+                      {selectedApp.photo ? (
+                         <img src={selectedApp.photo} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                         selectedApp.name.charAt(4).toUpperCase()
+                      )}
                     </div>
                     <div>
                       <h3 className="text-2xl font-black text-text-primary">{selectedApp.name}</h3>
                       <div className="flex items-center gap-3 mt-1">
+                        <span className="text-sm font-bold text-text-primary">{selectedApp.profession || 'Médecin'}</span>
+                        <span className="w-1 h-1 rounded-full bg-border-default"></span>
                         <span className="text-sm font-medium text-text-secondary">{selectedApp.speciality}</span>
                         <span className="w-1 h-1 rounded-full bg-border-default"></span>
                         <span className="text-sm font-medium text-text-secondary">{selectedApp.experience} ans d'expérience</span>
@@ -653,21 +710,55 @@ export default function ApplicationsTab() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
-                        <UserCheck size={14} className="text-rdc-blue" /> Contact
+                        <UserCheck size={14} className="text-rdc-blue" /> Informations Personnelles
                       </h4>
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-3 mb-6">
                         <div className="p-3 rounded-lg border border-border-default bg-bg-primary">
-                          <div className="text-[10px] font-bold text-text-secondary uppercase">Email</div>
-                          <div className="text-sm font-medium text-text-primary">{selectedApp.email}</div>
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Sexe</div>
+                          <div className="text-sm font-medium text-text-primary">{selectedApp.gender || '-'}</div>
+                        </div>
+                        <div className="p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Naissance</div>
+                          <div className="text-sm font-medium text-text-primary">{selectedApp.birthDate || '-'}</div>
+                        </div>
+                        <div className="col-span-2 p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Nationalité</div>
+                          <div className="text-sm font-medium text-text-primary">{selectedApp.nationality || '-'}</div>
                         </div>
                         <div className="p-3 rounded-lg border border-border-default bg-bg-primary">
                           <div className="text-[10px] font-bold text-text-secondary uppercase">Téléphone</div>
                           <div className="text-sm font-medium text-text-primary">{selectedApp.phone}</div>
                         </div>
+                        <div className="p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Email</div>
+                          <div className="text-sm font-medium text-text-primary truncate" title={selectedApp.email}>{selectedApp.email}</div>
+                        </div>
+                        <div className="col-span-2 p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Adresse</div>
+                          <div className="text-sm font-medium text-text-primary">{selectedApp.address || '-'}</div>
+                        </div>
                       </div>
                     </div>
                     
                     <div>
+                      <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <Briefcase size={14} className="text-rdc-blue" /> Informations Professionnelles
+                      </h4>
+                      <div className="grid grid-cols-2 gap-3 mb-6">
+                        <div className="col-span-2 p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">N° d'inscription à l'Ordre</div>
+                          <div className="text-sm font-medium text-text-primary">{selectedApp.orderNumber || '-'}</div>
+                        </div>
+                        <div className="col-span-2 p-3 rounded-lg border border-border-default bg-bg-primary">
+                          <div className="text-[10px] font-bold text-text-secondary uppercase">Langues parlées</div>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {selectedApp.languages?.length ? selectedApp.languages.map((l, i) => (
+                              <span key={i} className="px-2 py-0.5 rounded text-xs bg-bg-secondary text-text-secondary border border-border-default">{l}</span>
+                            )) : <span className="text-sm font-medium text-text-primary">-</span>}
+                          </div>
+                        </div>
+                      </div>
+
                       <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
                         <FileText size={14} className="text-rdc-blue" /> Documents ({selectedApp.documents.length})
                       </h4>
@@ -691,20 +782,47 @@ export default function ApplicationsTab() {
                 </div>
 
                 {/* Modal Footer (Actions) */}
-                <div className="p-6 border-t border-border-default bg-bg-secondary/30 flex justify-end gap-3">
-                  <Button variant="outline" onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED')} className="text-rdc-red hover:bg-rdc-red/10 border-transparent hover:border-rdc-red/30">
+                <div className="p-6 border-t border-border-default bg-bg-secondary/30 flex flex-wrap justify-end gap-3">
+                  <Button variant="outline" onClick={() => handleUpdateStatus(selectedApp.id, 'DEACTIVATED')} className="text-zinc-500 hover:bg-zinc-500/10 border-transparent hover:border-zinc-500/30 text-xs">
+                    Désactiver
+                  </Button>
+                  <Button variant="outline" onClick={() => handleUpdateStatus(selectedApp.id, 'SUSPENDED')} className="text-orange-500 hover:bg-orange-500/10 border-transparent hover:border-orange-500/30 text-xs">
+                    Suspendre
+                  </Button>
+                  <Button variant="outline" onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED')} className="text-rdc-red hover:bg-rdc-red/10 border-transparent hover:border-rdc-red/30 text-xs">
                     Refuser
                   </Button>
-                  <Button variant="secondary" onClick={() => handleUpdateStatus(selectedApp.id, 'MISSING_DOCS')} className="border-rdc-yellow text-rdc-yellow hover:bg-rdc-yellow/10">
-                    Demander compléments
+                  <Button variant="secondary" onClick={() => handleUpdateStatus(selectedApp.id, 'MISSING_DOCS')} className="border-rdc-yellow text-rdc-yellow hover:bg-rdc-yellow/10 text-xs">
+                    Compléments
                   </Button>
-                  <Button variant="primary" onClick={() => handleUpdateStatus(selectedApp.id, 'APPROVED')} className="bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/30">
+                  <Button variant="primary" onClick={() => handleUpdateStatus(selectedApp.id, 'APPROVED')} className="bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/30 text-xs">
                     Approuver
                   </Button>
                 </div>
               </motion.div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      {/* ── Modal Add Candidate ── */}
+      <AnimatePresence>
+        {showAddModal && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowAddModal(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-[800px] max-h-[95vh] overflow-hidden rounded-[32px] shadow-2xl flex flex-col"
+            >
+              <div className="w-full flex-1 overflow-y-auto custom-scrollbar relative">
+                <OnboardingPage 
+                  isAdminMode={true} 
+                  onAdminSubmit={handleAddCandidate}
+                  onAdminCancel={() => setShowAddModal(false)}
+                />
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

@@ -6,7 +6,7 @@ import {
   CalendarDays, Edit3, Trash2, X,
   ChevronRight, ChevronLeft, Users, FileText, Zap, CheckCircle,
   RefreshCw, Search, ChevronDown, Filter,
-  Calendar, LayoutGrid as YearIcon
+  Calendar, LayoutGrid as YearIcon, Settings, ShieldAlert, Moon, Home, Check, Map
 } from 'lucide-react';
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -194,7 +194,12 @@ export default function ProPlanningTab() {
   const [selectedDayEvents, setSelectedDayEvents] = useState<{ date: Date; events: any[] } | null>(null);
   
   const [radius, setRadius] = useState(15);
-  const [showRadiusModal, setShowRadiusModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [acceptsEmergencies, setAcceptsEmergencies] = useState(true);
+  const [acceptsOnCall, setAcceptsOnCall] = useState(true);
+  const [acceptsHomeCare, setAcceptsHomeCare] = useState(true);
+  const [coveredZones, setCoveredZones] = useState<string[]>(['Gombe', 'Ngaliema']);
+  const [zoneInput, setZoneInput] = useState('');
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
@@ -381,8 +386,8 @@ export default function ProPlanningTab() {
             </button>
           </div>
 
-          <button aria-label="Paramètres Planning" title="Rayon d'intervention à domicile" onClick={() => setShowRadiusModal(true)} className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border border-border-default bg-bg-secondary text-text-secondary hover:text-text-primary hover:border-rdc-blue/30 ml-1">
-            <MapPin size={12} /> <span className="hidden sm:inline">{radius} km</span>
+          <button aria-label="Paramètres de Disponibilité" title="Paramètres de Disponibilité" onClick={() => setShowSettingsModal(true)} className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border border-border-default bg-bg-secondary text-text-secondary hover:text-text-primary hover:border-rdc-blue/30 ml-1">
+            <Settings size={12} /> <span className="hidden sm:inline">Disponibilité</span>
           </button>
 
           <button onClick={openCreate} className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl bg-rdc-blue text-white text-[9px] font-black uppercase tracking-widest hover:bg-rdc-blue/90 transition-all shadow-lg shadow-rdc-blue/20">
@@ -640,40 +645,141 @@ export default function ProPlanningTab() {
         )}
       </AnimatePresence>
       
-      {/* Modal Rayon d'intervention */}
+      {/* Modal Paramètres de Disponibilité */}
       <AnimatePresence>
-        {showRadiusModal && (
+        {showSettingsModal && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowRadiusModal(false)} />
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="relative bg-bg-primary border border-border-default rounded-3xl p-6 shadow-2xl w-full max-w-sm">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-rdc-blue/10 flex items-center justify-center text-rdc-blue">
-                  <MapPin size={20} />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowSettingsModal(false)} />
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="relative bg-bg-primary border border-border-default rounded-3xl p-6 shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+              <div className="flex items-center justify-between mb-6 flex-shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-rdc-blue/10 flex items-center justify-center text-rdc-blue">
+                    <Settings size={20} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black uppercase tracking-tight text-text-primary">Disponibilité</h3>
+                    <p className="text-[10px] text-text-secondary">Gérez vos préférences</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-tight text-text-primary">Zone d'intervention</h3>
-                  <p className="text-[10px] text-text-secondary">Pour les soins à domicile</p>
+                <button onClick={() => setShowSettingsModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors">
+                  <X size={14} />
+                </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto pr-2 space-y-6">
+                {/* Gardes & Urgences */}
+                <div className="space-y-3">
+                  <h4 className="text-[9px] font-black uppercase tracking-widest text-text-secondary border-b border-border-default pb-2">Gardes & Urgences</h4>
+                  
+                  <button onClick={() => setAcceptsEmergencies(!acceptsEmergencies)} className="w-full flex items-center justify-between p-3 rounded-xl bg-bg-secondary border border-border-default hover:border-rdc-blue/30 transition-all text-left">
+                    <div className="flex items-center gap-3">
+                      <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center', acceptsEmergencies ? 'bg-rose-500/10 text-rose-500' : 'bg-bg-primary text-text-tertiary')}>
+                        <ShieldAlert size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-text-primary">Urgences vitales</div>
+                        <div className="text-[9px] text-text-secondary">Accepter les requêtes CRITICAL</div>
+                      </div>
+                    </div>
+                    <div className={cn('w-8 h-4 rounded-full p-0.5 transition-colors', acceptsEmergencies ? 'bg-rose-500' : 'bg-border-default')}>
+                      <div className={cn('w-3 h-3 rounded-full bg-white transition-transform', acceptsEmergencies ? 'translate-x-4' : 'translate-x-0')} />
+                    </div>
+                  </button>
+
+                  <button onClick={() => setAcceptsOnCall(!acceptsOnCall)} className="w-full flex items-center justify-between p-3 rounded-xl bg-bg-secondary border border-border-default hover:border-rdc-blue/30 transition-all text-left">
+                    <div className="flex items-center gap-3">
+                      <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center', acceptsOnCall ? 'bg-purple-500/10 text-purple-500' : 'bg-bg-primary text-text-tertiary')}>
+                        <Moon size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-text-primary">Gardes de nuit</div>
+                        <div className="text-[9px] text-text-secondary">Disponibilité pour les astreintes</div>
+                      </div>
+                    </div>
+                    <div className={cn('w-8 h-4 rounded-full p-0.5 transition-colors', acceptsOnCall ? 'bg-purple-500' : 'bg-border-default')}>
+                      <div className={cn('w-3 h-3 rounded-full bg-white transition-transform', acceptsOnCall ? 'translate-x-4' : 'translate-x-0')} />
+                    </div>
+                  </button>
+                </div>
+
+                {/* Domicile */}
+                <div className="space-y-3">
+                  <h4 className="text-[9px] font-black uppercase tracking-widest text-text-secondary border-b border-border-default pb-2">Prestations à domicile</h4>
+                  
+                  <button onClick={() => setAcceptsHomeCare(!acceptsHomeCare)} className="w-full flex items-center justify-between p-3 rounded-xl bg-bg-secondary border border-border-default hover:border-rdc-blue/30 transition-all text-left">
+                    <div className="flex items-center gap-3">
+                      <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center', acceptsHomeCare ? 'bg-emerald-500/10 text-emerald-500' : 'bg-bg-primary text-text-tertiary')}>
+                        <Home size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-bold text-text-primary">Soins à domicile</div>
+                        <div className="text-[9px] text-text-secondary">Déplacements chez le patient</div>
+                      </div>
+                    </div>
+                    <div className={cn('w-8 h-4 rounded-full p-0.5 transition-colors', acceptsHomeCare ? 'bg-emerald-500' : 'bg-border-default')}>
+                      <div className={cn('w-3 h-3 rounded-full bg-white transition-transform', acceptsHomeCare ? 'translate-x-4' : 'translate-x-0')} />
+                    </div>
+                  </button>
+
+                  <AnimatePresence>
+                    {acceptsHomeCare && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="space-y-4 overflow-hidden pt-2">
+                        {/* Rayon */}
+                        <div className="p-3 rounded-xl bg-bg-primary border border-border-default space-y-3">
+                          <div className="flex justify-between items-center text-[10px] font-bold text-text-primary">
+                            <span className="flex items-center gap-1.5"><MapPin size={12} className="text-text-tertiary"/> Rayon maximum</span>
+                            <span className="text-rdc-blue bg-rdc-blue/10 px-2 py-0.5 rounded-md">{radius} km</span>
+                          </div>
+                          <input type="range" min="1" max="50" step="1" value={radius} onChange={e => setRadius(parseInt(e.target.value))} className="w-full accent-rdc-blue cursor-pointer" />
+                        </div>
+                        
+                        {/* Zones */}
+                        <div className="p-3 rounded-xl bg-bg-primary border border-border-default space-y-3">
+                          <label className="flex items-center gap-1.5 text-[10px] font-bold text-text-primary"><Map size={12} className="text-text-tertiary"/> Zones couvertes</label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {coveredZones.map(zone => (
+                              <span key={zone} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rdc-blue/10 text-rdc-blue text-[9px] font-black uppercase tracking-widest">
+                                {zone}
+                                <button onClick={() => setCoveredZones(prev => prev.filter(z => z !== zone))} className="hover:text-rdc-blue/50"><X size={10} /></button>
+                              </span>
+                            ))}
+                          </div>
+                          <div className="flex gap-2">
+                            <input 
+                              value={zoneInput} 
+                              onChange={e => setZoneInput(e.target.value)} 
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' && zoneInput.trim()) {
+                                  e.preventDefault();
+                                  if (!coveredZones.includes(zoneInput.trim())) {
+                                    setCoveredZones([...coveredZones, zoneInput.trim()]);
+                                  }
+                                  setZoneInput('');
+                                }
+                              }}
+                              placeholder="Ajouter une commune (ex: Gombe)" 
+                              className="flex-1 bg-bg-secondary border border-border-default rounded-lg px-3 py-1.5 text-[11px] text-text-primary focus:border-rdc-blue outline-none placeholder:text-text-tertiary"
+                            />
+                            <button 
+                              onClick={() => {
+                                if (zoneInput.trim() && !coveredZones.includes(zoneInput.trim())) {
+                                  setCoveredZones([...coveredZones, zoneInput.trim()]);
+                                  setZoneInput('');
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-bg-secondary border border-border-default text-text-secondary hover:text-text-primary hover:border-rdc-blue text-[11px] font-bold transition-colors">
+                              Ajouter
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
               
-              <div className="space-y-4 mb-6">
-                <div className="flex justify-between items-center text-xs font-bold text-text-primary">
-                  <span>Rayon maximum</span>
-                  <span className="text-rdc-blue bg-rdc-blue/10 px-2 py-0.5 rounded-md">{radius} km</span>
-                </div>
-                <input 
-                  type="range" 
-                  min="1" max="50" step="1" 
-                  value={radius} 
-                  onChange={e => setRadius(parseInt(e.target.value))}
-                  className="w-full accent-rdc-blue cursor-pointer"
-                />
-                <p className="text-[10px] text-text-tertiary">Définissez la distance maximale que vous êtes prêt à parcourir pour une intervention à domicile depuis votre position centrale.</p>
-              </div>
-              
-              <div className="flex gap-2">
-                <button onClick={() => setShowRadiusModal(false)} className="flex-1 py-2.5 rounded-xl border border-border-default text-text-secondary hover:bg-bg-secondary text-[10px] font-black uppercase tracking-widest transition-all">Fermer</button>
-                <button onClick={() => setShowRadiusModal(false)} className="flex-1 py-2.5 rounded-xl bg-rdc-blue text-white hover:bg-rdc-blue/90 text-[10px] font-black uppercase tracking-widest transition-all shadow-md shadow-rdc-blue/20">Enregistrer</button>
+              <div className="flex gap-2 mt-6 flex-shrink-0 pt-4 border-t border-border-default">
+                <button onClick={() => setShowSettingsModal(false)} className="flex-1 py-3 rounded-xl bg-rdc-blue text-white hover:bg-rdc-blue/90 text-[10px] font-black uppercase tracking-widest transition-all shadow-md shadow-rdc-blue/20">Enregistrer les préférences</button>
               </div>
             </motion.div>
           </div>
