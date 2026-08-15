@@ -227,6 +227,7 @@ export default function ProReportsTab() {
   const [filter, setFilter] = useState('TOUS');
   const [page, setPage] = useState(1);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
 
   const filtered = reports.filter(r => {
     const matchSearch = r.ref.toLowerCase().includes(searchQuery.toLowerCase()) || r.patient.toLowerCase().includes(searchQuery.toLowerCase()) || r.missionType.toLowerCase().includes(searchQuery.toLowerCase());
@@ -310,7 +311,7 @@ export default function ProReportsTab() {
               </button>
             </div>
             
-            <Button variant="primary" onClick={() => setIsEditorOpen(true)} className="bg-rdc-blue text-white h-7 px-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 rounded-lg shadow-lg shadow-rdc-blue/20 hover:bg-rdc-blue-deep transition-colors">
+            <Button variant="primary" onClick={() => { setIsEditorOpen(true); setCurrentStep(1); }} className="bg-rdc-blue text-white h-7 px-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 rounded-lg shadow-lg shadow-rdc-blue/20 hover:bg-rdc-blue-deep transition-colors">
               <FileEdit size={13} />
               <span className="hidden sm:inline">Nouveau Rapport</span>
               <span className="sm:hidden">Nouveau</span>
@@ -420,7 +421,7 @@ export default function ProReportsTab() {
                         )}>
                           <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             {report.status === 'DRAFT' ? (
-                              <button onClick={() => setIsEditorOpen(true)} className={cn("inline-flex items-center justify-center rounded-lg bg-bg-secondary text-text-secondary hover:text-rdc-blue transition-colors border border-border-default hover:border-rdc-blue/30", viewMode === 'list-compact' ? 'w-5 h-5 rounded-md' : 'w-7 h-7')}><Edit3 size={viewMode === 'list-compact' ? 10 : 13} /></button>
+                              <button onClick={() => { setIsEditorOpen(true); setCurrentStep(1); }} className={cn("inline-flex items-center justify-center rounded-lg bg-bg-secondary text-text-secondary hover:text-rdc-blue transition-colors border border-border-default hover:border-rdc-blue/30", viewMode === 'list-compact' ? 'w-5 h-5 rounded-md' : 'w-7 h-7')}><Edit3 size={viewMode === 'list-compact' ? 10 : 13} /></button>
                             ) : (
                               <button className={cn("inline-flex items-center justify-center rounded-lg bg-bg-secondary text-text-secondary hover:text-rdc-blue transition-colors border border-border-default hover:border-rdc-blue/30", viewMode === 'list-compact' ? 'w-5 h-5 rounded-md' : 'w-7 h-7')}><Eye size={viewMode === 'list-compact' ? 10 : 13} /></button>
                             )}
@@ -447,7 +448,7 @@ export default function ProReportsTab() {
                         </div>
                         <div className="flex flex-col gap-1.5">
                           {report.status === 'DRAFT' ? (
-                            <button onClick={() => setIsEditorOpen(true)} className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-bg-secondary text-text-tertiary hover:bg-rdc-blue hover:text-white transition-colors border border-border-default hover:border-rdc-blue"><Edit3 size={13} /></button>
+                            <button onClick={() => { setIsEditorOpen(true); setCurrentStep(1); }} className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-bg-secondary text-text-tertiary hover:bg-rdc-blue hover:text-white transition-colors border border-border-default hover:border-rdc-blue"><Edit3 size={13} /></button>
                           ) : (
                             <button className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-bg-secondary text-text-tertiary hover:bg-rdc-blue hover:text-white transition-colors border border-border-default hover:border-rdc-blue"><Eye size={13} /></button>
                           )}
@@ -492,7 +493,7 @@ export default function ProReportsTab() {
                       
                       <div className="absolute right-2.5 top-2.5 flex items-center gap-1 z-10">
                         {report.status === 'DRAFT' ? (
-                          <button onClick={() => setIsEditorOpen(true)} className="w-[30px] h-[30px] rounded-lg bg-black/10 text-white flex items-center justify-center hover:bg-black/20 transition-colors" title="Modifier">
+                          <button onClick={() => { setIsEditorOpen(true); setCurrentStep(1); }} className="w-[30px] h-[30px] rounded-lg bg-black/10 text-white flex items-center justify-center hover:bg-black/20 transition-colors" title="Modifier">
                             <Edit3 size={16} />
                           </button>
                         ) : (
@@ -551,39 +552,127 @@ export default function ProReportsTab() {
                 </div>
                 <button onClick={() => setIsEditorOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-bg-secondary hover:bg-rdc-red/10 hover:text-rdc-red transition-colors text-text-secondary"><X size={16} /></button>
               </div>
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Motif de consultation</label>
-                  <input type="text" className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-rdc-blue" placeholder="Fièvre, toux persistante..." />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Observations Cliniques</label>
-                  <textarea rows={4} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Détaillez l'examen clinique..." />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Actes Médicaux Réalisés</label>
-                  <input type="text" className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-rdc-blue" placeholder="Ex: Suture, Injection intraveineuse, ECG..." />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Prescriptions / Recommandations</label>
-                  <textarea rows={3} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Médicaments, repos, examens complémentaires..." />
-                </div>
-                
-                <div className="space-y-1.5 mt-6 pt-4 border-t border-border-default">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1 mb-2 block">Signature Électronique</label>
-                  <div className="w-full h-28 bg-bg-secondary/40 border-2 border-dashed border-border-default rounded-xl flex flex-col items-center justify-center text-text-tertiary hover:border-rdc-blue/40 hover:bg-bg-secondary/80 transition-all cursor-crosshair">
-                    <Edit3 size={24} className="mb-2 opacity-40" />
-                    <span className="text-xs font-medium">Signez ici avec votre souris ou doigt</span>
+              
+              {/* Stepper */}
+              <div className="flex px-4 sm:px-6 py-4 bg-bg-primary border-b border-border-default items-center justify-between">
+                {[
+                  { id: 1, label: "Horaires & Contexte" },
+                  { id: 2, label: "Bilan Médical" },
+                  { id: 3, label: "Prise en charge" },
+                  { id: 4, label: "Clôture" }
+                ].map(step => (
+                  <div key={step.id} className="flex flex-col items-center gap-2 flex-1 relative">
+                    <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors z-10", currentStep === step.id ? "bg-rdc-blue text-white shadow-lg shadow-rdc-blue/30" : currentStep > step.id ? "bg-emerald-500 text-white" : "bg-bg-secondary text-text-tertiary border border-border-default")}>
+                      {currentStep > step.id ? <Check size={14} /> : step.id}
+                    </div>
+                    <span className={cn("text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-center", currentStep >= step.id ? "text-text-primary" : "text-text-tertiary")}>{step.label}</span>
+                    {step.id !== 4 && (
+                      <div className="absolute top-4 left-1/2 w-full h-[2px] bg-border-default -z-0">
+                        <div className="h-full bg-emerald-500 transition-all duration-300" style={{ width: currentStep > step.id ? '100%' : '0%' }} />
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2 mt-3 pl-1">
-                    <input type="checkbox" id="certify" className="accent-rdc-blue rounded w-4 h-4 border-border-default cursor-pointer" />
-                    <label htmlFor="certify" className="text-[11px] font-bold text-text-secondary cursor-pointer">Je certifie l'exactitude des informations médicales et actes saisis.</label>
-                  </div>
-                </div>
+                ))}
               </div>
-              <div className="p-4 sm:p-6 border-t border-border-default flex justify-end gap-3 bg-bg-secondary/50">
-                <Button onClick={() => setIsEditorOpen(false)} variant="ghost" className="text-xs font-bold text-text-secondary hover:bg-bg-primary rounded-xl px-4">Enregistrer Brouillon</Button>
-                <Button onClick={() => setIsEditorOpen(false)} className="bg-rdc-blue text-white text-xs font-bold rounded-xl px-6 hover:bg-rdc-blue-deep flex items-center gap-2"><CheckCircle2 size={14} /> Soumettre</Button>
+
+              <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-4 sm:p-6">
+                <AnimatePresence mode="wait">
+                  {currentStep === 1 && (
+                    <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Heure d'arrivée</label>
+                          <input type="time" className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-rdc-blue" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Heure de départ</label>
+                          <input type="time" className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-rdc-blue" />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-1.5 mt-4">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Observations Cliniques / Contexte</label>
+                        <textarea rows={4} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Détails de l'arrivée, état initial du patient..." />
+                      </div>
+                    </motion.div>
+                  )}
+                  {currentStep === 2 && (
+                    <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Actes réalisés</label>
+                        <input type="text" className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary focus:outline-none focus:border-rdc-blue" placeholder="Ex: Suture, Injection intraveineuse, ECG..." />
+                      </div>
+                      
+                      <div className="space-y-1.5 mt-4">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Diagnostic Posé</label>
+                        <textarea rows={4} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Diagnostic médical complet..." />
+                      </div>
+                    </motion.div>
+                  )}
+                  {currentStep === 3 && (
+                    <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Traitement administré sur place</label>
+                        <textarea rows={2} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Médicaments donnés sur place, soins..." />
+                      </div>
+                      
+                      <div className="space-y-1.5 mt-4">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Prescriptions & Ordonnance</label>
+                        <textarea rows={2} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Liste des médicaments prescrits..." />
+                      </div>
+                      
+                      <div className="space-y-1.5 mt-4">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Examens Complémentaires Demandés</label>
+                        <textarea rows={2} className="w-full bg-bg-secondary/50 border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-rdc-blue custom-scrollbar" placeholder="Prise de sang, Radio..." />
+                      </div>
+                    </motion.div>
+                  )}
+                  {currentStep === 4 && (
+                    <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-6">
+                      <div className="bg-bg-secondary/30 p-4 rounded-xl border border-border-default">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary mb-2 block">Signature du Professionnel</label>
+                        <div className="w-full h-24 bg-bg-primary border-2 border-dashed border-border-default rounded-xl flex flex-col items-center justify-center text-text-tertiary hover:border-rdc-blue/40 transition-all cursor-crosshair">
+                          <Edit3 size={20} className="mb-2 opacity-40" />
+                          <span className="text-[10px] font-medium">Signez ici</span>
+                        </div>
+                        <div className="flex items-start gap-2 mt-3">
+                          <input type="checkbox" id="certify-pro" className="accent-rdc-blue rounded w-4 h-4 mt-0.5 border-border-default cursor-pointer flex-shrink-0" />
+                          <label htmlFor="certify-pro" className="text-[10px] font-bold text-text-primary cursor-pointer leading-tight">Je certifie l'exactitude des informations médicales et actes saisis dans les étapes précédentes.</label>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-emerald-500/5 p-4 rounded-xl border border-emerald-500/20">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-emerald-600 mb-2 block">Signature du Patient (Confirmation)</label>
+                        <div className="w-full h-24 bg-bg-primary border-2 border-dashed border-emerald-500/30 rounded-xl flex flex-col items-center justify-center text-emerald-600/60 hover:border-emerald-500/50 transition-all cursor-crosshair">
+                          <Edit3 size={20} className="mb-2 opacity-40" />
+                          <span className="text-[10px] font-medium">Le patient signe ici</span>
+                        </div>
+                        <div className="flex items-start gap-2 mt-3">
+                          <input type="checkbox" id="certify-pat" className="accent-emerald-600 rounded w-4 h-4 mt-0.5 border-border-default cursor-pointer flex-shrink-0" />
+                          <label htmlFor="certify-pat" className="text-[10px] font-bold text-text-primary cursor-pointer leading-tight">Je confirme que la prestation a bien été réalisée aux horaires indiqués.</label>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+              <div className="p-4 sm:p-6 border-t border-border-default flex justify-between items-center bg-bg-secondary/50">
+                <Button onClick={() => currentStep > 1 ? setCurrentStep(p => p - 1) : setIsEditorOpen(false)} variant="ghost" className="text-xs font-bold text-text-secondary hover:bg-bg-primary rounded-xl px-4">
+                  {currentStep > 1 ? "Retour" : "Annuler"}
+                </Button>
+                
+                <div className="flex gap-2">
+                  <Button variant="ghost" className="hidden sm:block text-[10px] font-bold text-text-tertiary px-3">Brouillon</Button>
+                  {currentStep < 4 ? (
+                    <Button onClick={() => setCurrentStep(p => p + 1)} className="bg-text-primary text-bg-primary text-xs font-bold rounded-xl px-6 hover:opacity-90 flex items-center gap-2">
+                      Suivant <ChevronRight size={14} />
+                    </Button>
+                  ) : (
+                    <Button onClick={() => setIsEditorOpen(false)} className="bg-rdc-blue text-white text-xs font-bold rounded-xl px-6 hover:bg-rdc-blue-deep flex items-center gap-2 shadow-lg shadow-rdc-blue/30">
+                      <CheckCircle2 size={14} /> Soumettre
+                    </Button>
+                  )}
+                </div>
               </div>
             </motion.div>
           </div>

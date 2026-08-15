@@ -81,7 +81,7 @@ export default function LoginPage({ theme, onToggleTheme }: any) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email professionnel"
+                placeholder="Adresse e-mail"
                 required
                 className="w-full py-3.5 pl-11 pr-4 rounded-2xl border border-white/50 dark:border-white/10 bg-white/50 dark:bg-white/5 text-text-primary text-[14px] transition-all focus:bg-white/80 dark:focus:bg-white/10 focus:border-rdc-blue focus:outline-none focus:ring-4 focus:ring-rdc-blue/10 placeholder:text-text-secondary/70 backdrop-blur-sm"
               />
@@ -123,15 +123,28 @@ export default function LoginPage({ theme, onToggleTheme }: any) {
               )}
             </button>
 
-            <div className="mt-5 text-center">
+            <div className="mt-5 text-center flex flex-col gap-3">
               <p className="text-text-secondary text-[13px] font-medium">
-                Nouveau médecin ?{' '}
+                Nouveau patient ?{' '}
                 <button
                   type="button"
-                  onClick={() => navigate('/join')}
+                  onClick={() => navigate('/register')}
                   className="text-rdc-blue font-bold hover:text-rdc-blue-deep transition-colors bg-transparent border-none cursor-pointer"
                 >
                   S'inscrire ici
+                </button>
+              </p>
+              
+              <div className="w-full h-px bg-border-default opacity-50" />
+              
+              <p className="text-text-secondary text-[13px] font-medium">
+                Professionnel de santé ?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/join')}
+                  className="text-brand-500 font-bold hover:text-brand-600 transition-colors bg-transparent border-none cursor-pointer"
+                >
+                  Rejoignez l'Alliance
                 </button>
               </p>
             </div>

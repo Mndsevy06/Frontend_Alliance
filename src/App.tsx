@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import OnboardingPage from './pages/OnboardingPage';
 
 const AdminPanel = React.lazy(() => import('./pages/AdminPanel'));
@@ -52,6 +53,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<LoginPage theme={theme} onToggleTheme={toggleTheme} />} />
+          <Route path="/register" element={<RegisterPage theme={theme} onToggleTheme={toggleTheme} />} />
           <Route path="/join" element={<OnboardingPage theme={theme} onToggleTheme={toggleTheme} />} />
           <Route path="/admin" element={<AdminPanel theme={theme} onToggleTheme={toggleTheme} />} />
         </Routes>
